@@ -630,6 +630,21 @@ fn test_quoting_style_locale() {
         .stdout_only("\'\"\'\n");
 }
 
+#[cfg(target_os = "macos")]
+#[test]
+fn test_quoting_bare_utf8_ctype() {
+    let ts = TestScenario::new(util_name!());
+    ts.fixtures.touch("café");
+    ts.ucmd()
+        .env("LANG", "C")
+        .env("LC_ALL", "")
+        .env("LC_CTYPE", "UTF-8")
+        .env("QUOTING_STYLE", "escape")
+        .args(&["-c", "%N", "café"])
+        .succeeds()
+        .stdout_only("café\n");
+}
+
 #[test]
 fn test_quoting_newline_in_filename() {
     let ts = TestScenario::new(util_name!());
